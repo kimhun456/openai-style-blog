@@ -22,8 +22,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} ${firaCode.variable} antialiased bg-openai-white dark:bg-openai-black text-openai-black dark:text-openai-white leading-relaxed`}>
+    <html lang="en">
+      <body
+        suppressHydrationWarning
+        className={`${inter.variable} ${firaCode.variable} antialiased bg-white dark:bg-black text-black dark:text-white leading-relaxed`}
+      >
         <ThemeProvider>
           <Layout>{children}</Layout>
         </ThemeProvider>

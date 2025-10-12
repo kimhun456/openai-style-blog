@@ -3,7 +3,7 @@ import { ThemeToggle } from './ThemeToggle';
 
 const Header = () => {
   return (
-    <header className="bg-openai-white dark:bg-openai-black border-b border-openai-gray-200 dark:border-openai-gray-800 py-6 px-4 sm:px-6 lg:px-8 sticky top-0 z-10">
+    <header className="bg-white dark:bg-black border-b border-openai-gray-200 dark:border-openai-gray-800 py-6 px-4 sm:px-6 lg:px-8 sticky top-0 z-10">
       <div className="container mx-auto flex justify-between items-center">
         <Link
           href="/"

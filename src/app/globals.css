@@ -79,4 +79,63 @@ body {
   .dark .prose h3 {
     color: var(--color-openai-blue);
   }
+
+  /* Table styles for better readability */
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1em 0;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+  }
+
+  .prose th {
+    background-color: var(--color-openai-gray-100);
+    color: var(--color-openai-gray-800);
+    font-weight: 600;
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 2px solid var(--color-openai-gray-300);
+  }
+
+  .prose td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-openai-gray-200);
+  }
+
+  .prose tr:last-child td {
+    border-bottom: none;
+  }
+
+  .prose tr:nth-child(even) {
+    background-color: var(--color-openai-gray-50);
+  }
+
+  .prose tr:hover {
+    background-color: var(--color-openai-gray-100);
+  }
+
+  /* Dark mode table styles */
+  .dark .prose table {
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .dark .prose th {
+    background-color: var(--color-openai-gray-800);
+    color: var(--color-openai-white);
+    border-bottom-color: var(--color-openai-gray-600);
+  }
+
+  .dark .prose td {
+    border-bottom-color: var(--color-openai-gray-700);
+  }
+
+  .dark .prose tr:nth-child(even) {
+    background-color: var(--color-openai-gray-900);
+  }
+
+  .dark .prose tr:hover {
+    background-color: var(--color-openai-gray-800);
+  }
 }

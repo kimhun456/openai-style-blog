@@ -52,4 +52,31 @@ body {
   .slide-up {
     animation: slideUp 0.6s ease-out;
   }
+
+  /* Markdown heading styles */
+  .prose :is(h2, h3) {
+    font-weight: 700;
+    margin-top: 1.5em;
+    margin-bottom: 0.75em;
+    line-height: 1.4;
+  }
+
+  .prose h2 {
+    font-size: 1.5em;
+    border-bottom: 2px solid var(--color-openai-gray-200);
+    padding-bottom: 0.3em;
+  }
+
+  .prose h3 {
+    font-size: 1.25em;
+    color: var(--color-openai-blue);
+  }
+
+  .dark .prose h2 {
+    border-bottom-color: var(--color-openai-gray-700);
+  }
+
+  .dark .prose h3 {
+    color: var(--color-openai-blue);
+  }
 }

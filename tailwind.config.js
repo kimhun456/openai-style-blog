@@ -1,5 +1,7 @@
+import typography from "@tailwindcss/typography";
+
 /** @type {import('tailwindcss').Config} */
-module.exports = {
+const config = {
   darkMode: "class",
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -27,5 +29,7 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [typography],
 };
+
+export default config;

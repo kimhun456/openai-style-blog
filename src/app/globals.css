@@ -6,7 +6,7 @@ body {
 
 @import 'highlight.js/styles/github.css';
 
-@theme {
+:root {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: var(--font-fira-code), ui-monospace, 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', monospace;
 

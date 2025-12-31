@@ -20,7 +20,7 @@ export default function Toc({ toc }: TocProps) {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
+            setActiveId((prev) => (prev === entry.target.id ? prev : entry.target.id));
           }
         });
       },

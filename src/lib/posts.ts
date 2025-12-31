@@ -55,6 +55,18 @@ const rehypeTocExtract = () => {
   };
 };
 
+// Custom plugin to optimize images
+const rehypeImageOptimization = () => {
+  return (tree: Root) => {
+    visit(tree, 'element', (node: Element) => {
+      if (node.tagName === 'img') {
+        node.properties = node.properties || {};
+        node.properties.loading = 'lazy';
+        node.properties.decoding = 'async';
+      }
+    });
+  };
+};
 
 export function getSortedPostsData(): Omit<PostData, 'contentHtml'>[] {
   // Get file names under /_posts
@@ -113,6 +125,7 @@ export async function getPostData(id: string): Promise<PostData> {
     .use(rehypeSlug)
     .use(rehypeAutolinkHeadings, { behavior: 'wrap' })
     .use(rehypeTocExtract)
+    .use(rehypeImageOptimization)
     .use(rehypeHighlight)
     .use(rehypeStringify, { allowDangerousHtml: true })
     .process(matterResult.content);

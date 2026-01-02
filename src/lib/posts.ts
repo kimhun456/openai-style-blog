@@ -11,6 +11,7 @@ import remarkGfm from 'remark-gfm';
 import { visit } from 'unist-util-visit';
 import { Root, Element } from 'hast';
 import { VFile } from 'vfile';
+import { cache } from 'react';
 
 const postsDirectory = path.join(process.cwd(), '_posts');
 
@@ -99,7 +100,7 @@ export function getAllPostIds() {
   });
 }
 
-export async function getPostData(id: string): Promise<PostData> {
+export const getPostData = cache(async (id: string): Promise<PostData> => {
   const fullPath = path.join(postsDirectory, `${id}.md`);
   const fileContents = fs.readFileSync(fullPath, 'utf8');
 
@@ -116,7 +117,7 @@ export async function getPostData(id: string): Promise<PostData> {
     .use(rehypeHighlight)
     .use(rehypeStringify, { allowDangerousHtml: true })
     .process(matterResult.content);
-    
+
   const contentHtml = processedContent.toString();
   const toc = (processedContent.data.toc as TocEntry[]) || [];
 
@@ -130,7 +131,7 @@ export async function getPostData(id: string): Promise<PostData> {
     tags: matterResult.data.tags,
     summary: matterResult.data.summary,
   };
-}
+});
 
 export function getAllTags(): string[] {
   const postsData = getSortedPostsData();

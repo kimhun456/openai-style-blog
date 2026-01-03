@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
@@ -56,7 +57,7 @@ const rehypeTocExtract = () => {
 };
 
 
-export function getSortedPostsData(): Omit<PostData, 'contentHtml'>[] {
+export const getSortedPostsData = cache(() => {
   // Get file names under /_posts
   const fileNames = fs.readdirSync(postsDirectory);
   const allPostsData = fileNames.map((fileName) => {
@@ -88,7 +89,7 @@ export function getSortedPostsData(): Omit<PostData, 'contentHtml'>[] {
       return -1;
     }
   });
-}
+});
 
 export function getAllPostIds() {
   const fileNames = fs.readdirSync(postsDirectory);
@@ -99,7 +100,7 @@ export function getAllPostIds() {
   });
 }
 
-export async function getPostData(id: string): Promise<PostData> {
+export const getPostData = cache(async (id: string): Promise<PostData> => {
   const fullPath = path.join(postsDirectory, `${id}.md`);
   const fileContents = fs.readFileSync(fullPath, 'utf8');
 
@@ -130,7 +131,7 @@ export async function getPostData(id: string): Promise<PostData> {
     tags: matterResult.data.tags,
     summary: matterResult.data.summary,
   };
-}
+});
 
 export function getAllTags(): string[] {
   const postsData = getSortedPostsData();

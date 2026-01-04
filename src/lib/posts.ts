@@ -11,6 +11,7 @@ import remarkGfm from 'remark-gfm';
 import { visit } from 'unist-util-visit';
 import { Root, Element } from 'hast';
 import { VFile } from 'vfile';
+import { cache } from 'react';
 
 const postsDirectory = path.join(process.cwd(), '_posts');
 
@@ -56,7 +57,8 @@ const rehypeTocExtract = () => {
 };
 
 
-export function getSortedPostsData(): Omit<PostData, 'contentHtml'>[] {
+// Memoize to prevent redundant file system reads when called multiple times per request
+export const getSortedPostsData = cache((): Omit<PostData, 'contentHtml'>[] => {
   // Get file names under /_posts
   const fileNames = fs.readdirSync(postsDirectory);
   const allPostsData = fileNames.map((fileName) => {
@@ -88,18 +90,20 @@ export function getSortedPostsData(): Omit<PostData, 'contentHtml'>[] {
       return -1;
     }
   });
-}
+});
 
-export function getAllPostIds() {
+// Memoize to prevent redundant directory reads during static generation and requests
+export const getAllPostIds = cache(() => {
   const fileNames = fs.readdirSync(postsDirectory);
   return fileNames.map((fileName) => {
     return {
       slug: fileName.replace(/\.md$/, ''),
     };
   });
-}
+});
 
-export async function getPostData(id: string): Promise<PostData> {
+// Memoize to deduplicate expensive markdown processing when called in both metadata and page component
+export const getPostData = cache(async (id: string): Promise<PostData> => {
   const fullPath = path.join(postsDirectory, `${id}.md`);
   const fileContents = fs.readFileSync(fullPath, 'utf8');
 
@@ -130,7 +134,7 @@ export async function getPostData(id: string): Promise<PostData> {
     tags: matterResult.data.tags,
     summary: matterResult.data.summary,
   };
-}
+});
 
 export function getAllTags(): string[] {
   const postsData = getSortedPostsData();

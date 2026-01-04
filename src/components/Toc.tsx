@@ -38,9 +38,14 @@ export default function Toc({ toc }: TocProps) {
   }
 
   return (
-    <nav className="hidden lg:block fixed right-0 top-1/2 -translate-y-1/2 h-full pt-32 pr-8 w-64">
+    <nav
+      aria-label="Table of Contents"
+      className="hidden lg:block fixed right-0 top-1/2 -translate-y-1/2 h-full pt-32 pr-8 w-64"
+    >
       <div className="sticky top-32">
-        <h3 className="text-sm font-semibold text-openai-black dark:text-openai-white mb-4">On this page</h3>
+        <h3 className="text-sm font-semibold text-openai-black dark:text-openai-white mb-4">
+          On this page
+        </h3>
         <ul className="space-y-2">
           {toc.map(({ id, level, text }) => (
             <li key={id} className={`${level === 3 ? 'ml-4' : ''}`}>

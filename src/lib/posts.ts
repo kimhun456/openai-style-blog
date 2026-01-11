@@ -11,6 +11,7 @@ import remarkGfm from 'remark-gfm';
 import { visit } from 'unist-util-visit';
 import { Root, Element } from 'hast';
 import { VFile } from 'vfile';
+import { cache } from 'react';
 
 const postsDirectory = path.join(process.cwd(), '_posts');
 
@@ -56,7 +57,10 @@ const rehypeTocExtract = () => {
 };
 
 
-export function getSortedPostsData(): Omit<PostData, 'contentHtml'>[] {
+// Wrap with React.cache to deduplicate calls during a single request cycle
+// This prevents re-reading the file system when this function is called multiple times
+// (e.g. in generateStaticParams and the page component)
+export const getSortedPostsData = cache(() => {
   // Get file names under /_posts
   const fileNames = fs.readdirSync(postsDirectory);
   const allPostsData = fileNames.map((fileName) => {
@@ -88,7 +92,7 @@ export function getSortedPostsData(): Omit<PostData, 'contentHtml'>[] {
       return -1;
     }
   });
-}
+});
 
 export function getAllPostIds() {
   const fileNames = fs.readdirSync(postsDirectory);
@@ -99,7 +103,10 @@ export function getAllPostIds() {
   });
 }
 
-export async function getPostData(id: string): Promise<PostData> {
+// Wrap with React.cache to deduplicate calls during a single request cycle
+// This is critical for performance because getPostData performs expensive markdown processing
+// and is called by both generateMetadata and the Page component for the same route
+export const getPostData = cache(async (id: string): Promise<PostData> => {
   const fullPath = path.join(postsDirectory, `${id}.md`);
   const fileContents = fs.readFileSync(fullPath, 'utf8');
 
@@ -130,7 +137,7 @@ export async function getPostData(id: string): Promise<PostData> {
     tags: matterResult.data.tags,
     summary: matterResult.data.summary,
   };
-}
+});
 
 export function getAllTags(): string[] {
   const postsData = getSortedPostsData();

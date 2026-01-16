@@ -11,6 +11,7 @@ import remarkGfm from 'remark-gfm';
 import { visit } from 'unist-util-visit';
 import { Root, Element } from 'hast';
 import { VFile } from 'vfile';
+import { cache } from 'react';
 
 const postsDirectory = path.join(process.cwd(), '_posts');
 
@@ -56,7 +57,8 @@ const rehypeTocExtract = () => {
 };
 
 
-export function getSortedPostsData(): Omit<PostData, 'contentHtml'>[] {
+// Wrapped in React.cache to dedupe filesystem reads per request, as native calls are not automatically memoized in Next.js
+export const getSortedPostsData = cache((): Omit<PostData, 'contentHtml'>[] => {
   // Get file names under /_posts
   const fileNames = fs.readdirSync(postsDirectory);
   const allPostsData = fileNames.map((fileName) => {
@@ -88,18 +90,19 @@ export function getSortedPostsData(): Omit<PostData, 'contentHtml'>[] {
       return -1;
     }
   });
-}
+});
 
-export function getAllPostIds() {
+export const getAllPostIds = cache(() => {
   const fileNames = fs.readdirSync(postsDirectory);
   return fileNames.map((fileName) => {
     return {
       slug: fileName.replace(/\.md$/, ''),
     };
   });
-}
+});
 
-export async function getPostData(id: string): Promise<PostData> {
+// Wrapped in React.cache to dedupe filesystem reads per request, as native calls are not automatically memoized in Next.js
+export const getPostData = cache(async (id: string): Promise<PostData> => {
   const fullPath = path.join(postsDirectory, `${id}.md`);
   const fileContents = fs.readFileSync(fullPath, 'utf8');
 
@@ -130,15 +133,15 @@ export async function getPostData(id: string): Promise<PostData> {
     tags: matterResult.data.tags,
     summary: matterResult.data.summary,
   };
-}
+});
 
-export function getAllTags(): string[] {
+export const getAllTags = cache((): string[] => {
   const postsData = getSortedPostsData();
   const allTags = postsData.flatMap((post) => post.tags);
   return Array.from(new Set(allTags.sort()));
-}
+});
 
-export function getPostsByTag(tag: string): Omit<PostData, 'contentHtml'>[] {
+export const getPostsByTag = cache((tag: string): Omit<PostData, 'contentHtml'>[] => {
   const postsData = getSortedPostsData();
   return postsData.filter((post) => post.tags.includes(tag));
-}
+});

@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
@@ -8,9 +9,6 @@ import rehypeStringify from 'rehype-stringify';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import remarkGfm from 'remark-gfm';
-import { visit } from 'unist-util-visit';
-import { Root, Element } from 'hast';
-import { VFile } from 'vfile';
 
 const postsDirectory = path.join(process.cwd(), '_posts');
 
@@ -30,16 +28,31 @@ export interface PostData {
   toc?: TocEntry[];
 }
 
+// Simple visitor function to replace unist-util-visit
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function visit(tree: any, type: string, callback: (node: any) => void) {
+  if (tree.type === type) {
+    callback(tree);
+  }
+  if (tree.children && Array.isArray(tree.children)) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    tree.children.forEach((child: any) => visit(child, type, callback));
+  }
+}
+
 // Custom plugin to extract TOC
 const rehypeTocExtract = () => {
-  return (tree: Root, file: VFile) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (tree: any, file: any) => {
     const toc: TocEntry[] = [];
-    visit(tree, 'element', (node: Element) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    visit(tree, 'element', (node: any) => {
       if (node.tagName === 'h2' || node.tagName === 'h3') {
         const id = node.properties?.id as string;
         // Extract text content from the heading node
         let text = '';
-        visit(node, 'text', (textNode) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        visit(node, 'text', (textNode: any) => {
           text += textNode.value;
         });
         if (id && text) {
@@ -56,7 +69,7 @@ const rehypeTocExtract = () => {
 };
 
 
-export function getSortedPostsData(): Omit<PostData, 'contentHtml'>[] {
+export const getSortedPostsData = cache((): Omit<PostData, 'contentHtml'>[] => {
   // Get file names under /_posts
   const fileNames = fs.readdirSync(postsDirectory);
   const allPostsData = fileNames.map((fileName) => {
@@ -88,18 +101,18 @@ export function getSortedPostsData(): Omit<PostData, 'contentHtml'>[] {
       return -1;
     }
   });
-}
+});
 
-export function getAllPostIds() {
+export const getAllPostIds = cache(() => {
   const fileNames = fs.readdirSync(postsDirectory);
   return fileNames.map((fileName) => {
     return {
       slug: fileName.replace(/\.md$/, ''),
     };
   });
-}
+});
 
-export async function getPostData(id: string): Promise<PostData> {
+export const getPostData = cache(async (id: string): Promise<PostData> => {
   const fullPath = path.join(postsDirectory, `${id}.md`);
   const fileContents = fs.readFileSync(fullPath, 'utf8');
 
@@ -130,15 +143,15 @@ export async function getPostData(id: string): Promise<PostData> {
     tags: matterResult.data.tags,
     summary: matterResult.data.summary,
   };
-}
+});
 
-export function getAllTags(): string[] {
+export const getAllTags = cache((): string[] => {
   const postsData = getSortedPostsData();
   const allTags = postsData.flatMap((post) => post.tags);
   return Array.from(new Set(allTags.sort()));
-}
+});
 
-export function getPostsByTag(tag: string): Omit<PostData, 'contentHtml'>[] {
+export const getPostsByTag = cache((tag: string): Omit<PostData, 'contentHtml'>[] => {
   const postsData = getSortedPostsData();
   return postsData.filter((post) => post.tags.includes(tag));
-}
+});

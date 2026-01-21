@@ -66,8 +66,9 @@ export default function Home() {
             <Link
               href={`/posts/${id}`}
               className="inline-flex items-center text-openai-blue hover:text-openai-black dark:hover:text-openai-gray-200 transition-colors duration-300 font-medium"
+              aria-label={`Read more about ${title}`}
             >
-              Read more →
+              Read more <span aria-hidden="true" className="ml-1">→</span>
             </Link>
           </article>
         ))}

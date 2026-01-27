@@ -66,7 +66,7 @@ export default async function Post(props: any) {
             href="/"
             className="inline-flex items-center text-openai-gray-600 dark:text-openai-gray-300 hover:text-openai-blue dark:hover:text-openai-blue transition-colors duration-300 font-medium"
           >
-            ← Back to blog
+            <span aria-hidden="true" className="mr-1">←</span> Back to blog
           </Link>
         </div>
       </article>

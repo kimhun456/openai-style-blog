@@ -77,9 +77,10 @@ export default async function TagDetail(props: any) {
 
             <Link
               href={`/posts/${id}`}
+              aria-label={`Read more about ${title}`}
               className="inline-flex items-center text-openai-blue hover:text-openai-black dark:hover:text-openai-gray-200 transition-colors duration-300 font-medium"
             >
-              Read more →
+              Read more <span aria-hidden="true" className="ml-1">→</span>
             </Link>
           </article>
         ))}
@@ -90,7 +91,7 @@ export default async function TagDetail(props: any) {
           href="/tags"
           className="inline-flex items-center text-openai-gray-600 dark:text-openai-gray-300 hover:text-openai-blue dark:hover:text-openai-blue transition-colors duration-300 font-medium"
         >
-          ← Back to all tags
+          <span aria-hidden="true" className="mr-1">←</span> Back to all tags
         </Link>
       </div>
     </section>

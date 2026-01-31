@@ -9,8 +9,18 @@ interface LayoutProps {
 const Layout = ({ children }: LayoutProps) => {
   return (
     <div className="min-h-dvh flex flex-col bg-white dark:bg-black text-black dark:text-white transition-colors duration-300">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-0 focus:left-0 focus:z-50 focus:p-4 focus:bg-white focus:text-black focus:dark:bg-black focus:dark:text-white focus:outline-none focus:ring-2 focus:ring-openai-blue"
+      >
+        Skip to main content
+      </a>
       <Header />
-      <main className="flex-grow container mx-auto px-6 sm:px-8 lg:px-12 py-16 md:py-20">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-grow container mx-auto px-6 sm:px-8 lg:px-12 py-16 md:py-20 focus:outline-none"
+      >
         {children}
       </main>
       <Footer />

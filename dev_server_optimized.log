@@ -1,0 +1,19 @@
+
+> temp-next-app@0.1.0 dev /app
+> next dev --turbopack
+
+ ⚠ Mismatching @next/swc version, detected: 15.5.7 while Next.js is on 15.5.11. Please ensure these match
+ ⚠ Mismatching @next/swc version, detected: 15.5.7 while Next.js is on 15.5.11. Please ensure these match
+   ▲ Next.js 15.5.11 (Turbopack)
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.2:3000
+
+ ✓ Starting...
+ ✓ Ready in 1584ms
+ ○ Compiling /posts/[slug] ...
+ ✓ Compiled /posts/[slug] in 6.5s
+[DEBUG] getPostData called for hello-world
+ GET /posts/hello-world 200 in 8426ms
+ ELIFECYCLE  Command failed.
+ ✓ Compiled in 112ms
+[?25h

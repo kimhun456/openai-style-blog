@@ -79,7 +79,7 @@ export default async function TagDetail(props: any) {
               href={`/posts/${id}`}
               className="inline-flex items-center text-openai-blue hover:text-openai-black dark:hover:text-openai-gray-200 transition-colors duration-300 font-medium"
             >
-              Read more →
+              Read more <span className="sr-only">about {title}</span> <span aria-hidden="true">→</span>
             </Link>
           </article>
         ))}

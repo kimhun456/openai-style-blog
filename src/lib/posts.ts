@@ -56,6 +56,44 @@ const rehypeTocExtract = () => {
   };
 };
 
+const BUFFER_SIZE = 2048;
+
+function getPostFrontMatter(fullPath: string) {
+  const fd = fs.openSync(fullPath, 'r');
+  try {
+    const buffer = Buffer.alloc(BUFFER_SIZE);
+    const bytesRead = fs.readSync(fd, buffer, 0, BUFFER_SIZE, 0);
+    const content = buffer.toString('utf8', 0, bytesRead);
+
+    // Check if file starts with ---
+    if (!content.trimStart().startsWith('---')) {
+      // Fallback to full read
+      const fullContent = fs.readFileSync(fullPath, 'utf8');
+      return matter(fullContent).data;
+    }
+
+    let closeIndex = content.indexOf('\n---', 3);
+    if (closeIndex === -1) {
+      closeIndex = content.indexOf('\r\n---', 3);
+    }
+
+    if (closeIndex !== -1) {
+      // Found the end of frontmatter
+      const header = content.substring(0, closeIndex + 5);
+      return matter(header).data;
+    }
+
+    // If not found in first chunk, fallback to full read
+    const fullContent = fs.readFileSync(fullPath, 'utf8');
+    return matter(fullContent).data;
+
+  } catch (err) {
+    console.error(`Error reading ${fullPath}:`, err);
+    throw err;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
 
 export const getSortedPostsData = cache((): Omit<PostData, 'contentHtml'>[] => {
   // Get file names under /_posts
@@ -66,18 +104,16 @@ export const getSortedPostsData = cache((): Omit<PostData, 'contentHtml'>[] => {
 
     // Read markdown file as string
     const fullPath = path.join(postsDirectory, fileName);
-    const fileContents = fs.readFileSync(fullPath, 'utf8');
-
-    // Use gray-matter to parse the post metadata section
-    const matterResult = matter(fileContents);
+    // Optimize: Read only frontmatter instead of full file
+    const frontMatter = getPostFrontMatter(fullPath);
 
     // Combine the data with the id
     return {
       id,
-      title: matterResult.data.title,
-      date: matterResult.data.date,
-      tags: matterResult.data.tags,
-      summary: matterResult.data.summary,
+      title: frontMatter.title,
+      date: frontMatter.date,
+      tags: frontMatter.tags,
+      summary: frontMatter.summary,
     };
   });
 

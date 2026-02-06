@@ -56,6 +56,51 @@ const rehypeTocExtract = () => {
   };
 };
 
+const getPostFrontMatter = (fileName: string) => {
+  const fullPath = path.join(postsDirectory, fileName);
+  let fileContents: string;
+
+  // Try reading the first 2KB to extract frontmatter
+  try {
+    const fd = fs.openSync(fullPath, 'r');
+    let bytesRead = 0;
+    const buffer = Buffer.alloc(2048);
+    try {
+      bytesRead = fs.readSync(fd, buffer, 0, 2048, 0);
+    } finally {
+      fs.closeSync(fd);
+    }
+
+    fileContents = buffer.toString('utf8', 0, bytesRead);
+
+    // Check if we have the closing delimiter of the frontmatter
+    // Standard YAML frontmatter is enclosed in ---
+    // So we look for the second occurrence of ---
+    const firstDelimiter = fileContents.indexOf('---');
+    if (firstDelimiter !== -1) {
+      const secondDelimiter = fileContents.indexOf('---', firstDelimiter + 3);
+      if (secondDelimiter === -1) {
+        // Delimiter not found in the first 2KB, read the whole file
+        fileContents = fs.readFileSync(fullPath, 'utf8');
+      }
+    } else {
+      // No frontmatter start found? Read full file just in case
+      fileContents = fs.readFileSync(fullPath, 'utf8');
+    }
+  } catch {
+    // Fallback to full read on error
+    fileContents = fs.readFileSync(fullPath, 'utf8');
+  }
+
+  const matterResult = matter(fileContents);
+
+  return {
+    title: matterResult.data.title,
+    date: matterResult.data.date,
+    tags: matterResult.data.tags,
+    summary: matterResult.data.summary,
+  };
+};
 
 export const getSortedPostsData = cache((): Omit<PostData, 'contentHtml'>[] => {
   // Get file names under /_posts
@@ -64,20 +109,12 @@ export const getSortedPostsData = cache((): Omit<PostData, 'contentHtml'>[] => {
     // Remove ".md" from file name to get id
     const id = fileName.replace(/\.md$/, '');
 
-    // Read markdown file as string
-    const fullPath = path.join(postsDirectory, fileName);
-    const fileContents = fs.readFileSync(fullPath, 'utf8');
-
-    // Use gray-matter to parse the post metadata section
-    const matterResult = matter(fileContents);
+    const frontMatter = getPostFrontMatter(fileName);
 
     // Combine the data with the id
     return {
       id,
-      title: matterResult.data.title,
-      date: matterResult.data.date,
-      tags: matterResult.data.tags,
-      summary: matterResult.data.summary,
+      ...frontMatter,
     };
   });
 

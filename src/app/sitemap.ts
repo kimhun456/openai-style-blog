@@ -1,7 +1,7 @@
 import { getSortedPostsData, getAllTags } from '@/lib/posts';
 
 export default function sitemap() {
-  const siteUrl = 'https://example.com'; // Replace with your actual domain
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://openai-style-blog.vercel.app';
 
   const allPosts = getSortedPostsData();
   const postEntries = allPosts.map((post) => ({
